@@ -1,0 +1,31 @@
+- id: llm-pi-ai
+  config:
+    providers:
+      pigx:
+        api: openai-completions
+        baseURL: !!js process.env.PIGX_MODEL_BASE_URL
+        apiKeyEnv: PIGX_MODEL_API_KEY
+        models:
+          - id: !!js process.env.PIGX_MODEL_NAME
+            reasoningEfforts: !!js "/deepseek/i.test(process.env.PIGX_MODEL_NAME) ? { off: null, high: 'high' } : false"
+            compat: !!js "/deepseek/i.test(process.env.PIGX_MODEL_NAME) ? { thinkingFormat: 'deepseek' } : {}"
+- id: session-persistence-jsonl
+  config:
+    root: !!js "process.env.WORKSPACE + '/.pigx-dsh/sessions'"
+- id: attachment-local
+  config:
+    dshHome: !!js "process.env.WORKSPACE + '/.pigx-dsh'"
+- id: session-log-deepseek
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+- insert:
+    - id: pigx-http
+      name: /opt/pigx/dsh/server.cjs
+- id: session-title-llm
+  disabled: true
+- insert:
+    - id: tool-ask-user
+      name: '@deepseek-ai/dsh-tool-ask-user'
+- id: hmr
+  disabled: true

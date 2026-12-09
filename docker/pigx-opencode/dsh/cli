@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+export DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
+export PYTHONPATH=/opt/pigx/dsh/runtime
+exec /usr/bin/python3 -s /opt/pigx/dsh/runtime/bin/dsh "$@"

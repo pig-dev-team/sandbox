@@ -7,9 +7,13 @@ while [ ! -w "$HOME" ] || ! id -nu >/dev/null 2>&1; do
     sleep 0.1
 done
 cd "$WORKSPACE"
-OPENCODE_CONFIG_CONTENT=$(jq -nc --arg name "${PIGX_MODEL_NAME:?}" --arg url "${PIGX_MODEL_BASE_URL:?}" \
-    --argjson limit "${PIGX_MODEL_RESPONSE_LIMIT:-0}" -f /opt/pigx/opencode-config.jq)
-export OPENCODE_CONFIG_CONTENT
-export XDG_DATA_HOME="$WORKSPACE/.opencode-data"
-export XDG_CACHE_HOME="$WORKSPACE/.opencode-cache"
-exec opencode serve --hostname 0.0.0.0 --port 4096
+# PIGX invokes this fixed launcher as UID 1000. Keep profile code outside the data volume.
+: "${PIGX_MODEL_NAME:?}" "${PIGX_MODEL_BASE_URL:?}" "${PIGX_MODEL_API_KEY:?}" "${OPENCODE_SERVER_PASSWORD:?}"
+umask 077
+export DSH_HOME="$HOME/.pigx-dsh-runtime"
+# The existing PIGX worker already runs as an unprivileged user inside its own Docker sandbox.
+export DSH_PERMISSION_MODE="${DSH_PERMISSION_MODE:-danger-full-access}"
+profile="$DSH_HOME/profiles/pigx"
+mkdir -p "$profile"
+cp /opt/pigx/dsh/profile.json "$profile/package.json"
+exec dsh pigx --patch /opt/pigx/dsh/cordis.patch.yml
